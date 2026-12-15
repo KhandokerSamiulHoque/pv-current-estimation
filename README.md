@@ -9,20 +9,21 @@ The original thesis notebook is in [pv-module-weather-analysis](https://github.c
 ## Setup
 - **Inputs:** clean and dusty module temperature, wind speed, humidity, air pressure, clock hour.
 - **Targets:** short-circuit current (mA) of the clean and the dusty module.
-- **Models:** a time-of-day median baseline, linear regression, and a random forest (80 trees, depth 24, seed 42).
-- **Evaluation:** five rolling monthly origins. Non-numeric entries and physically impossible humidity and pressure values (counts in `results/published/data_quality_diagnostics.json`).
+- **Models:** a time-bin median baseline (median current per 5-minute clock bin), linear regression, and a random forest (80 trees, depth 24, seed 42).
+- **Evaluation:** five rolling monthly origins. Non-numeric entries, humidity at or below 0 or above 1 (humidity is stored as a fraction) and air pressure below 800 or above 1100 hPa are set to missing, and rows with a missing value are dropped before modeling (counts in `results/published/data_quality_diagnostics.json`).
 
 ## Results
 
 | Model | Mean R² | 95% CI (month bootstrap) | Mean MAE (mA) |
 |---|---:|---|---:|
-| Time-of-day median | 0.740 | 0.469 to 0.910 | 102.2 |
+| Time-bin median | 0.740 | 0.469 to 0.910 | 102.2 |
 | Linear regression | 0.754 | 0.626 to 0.843 | 128.2 |
 | Random forest | 0.847 | 0.804 to 0.890 | 86.8 |
 
 The random forest has the highest and most stable R², but with only five months the gain over linear regression is not statistically significant (Wilcoxon on monthly MAE, p = 0.19). Between 10:00 and 14:00 the dusty module produced a median 78% to 96% of the clean module's current depending on the month, with the largest loss in February.
 
 ## Reproduce
+The pinned packages need Python 3.12 or newer (numpy 2.5.2 and scipy 1.18.1 require it).
 ```bash
 pip install -r requirements.txt
 cd src && python reanalyze_pv.py
